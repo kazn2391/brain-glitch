@@ -15,7 +15,7 @@ BRAND_PROFILES = {
     "agartha": (
         "Agartha Workshop Cyprus (@agartha_workshop_cyprus): Lefkoşa'da 8 yıllık reçine ve ahşap atölyesi; "
         "epoksi ve pigment satışı da yapar. Ses: samimi, kuru esprili, satış kokmayan; ham süreç (dökme, "
-        "zımpara, kalıp, zeytin ağacı). Ana cümle: \"Bu ada benim ham maddem\". Vitrin markası @gaya.cyprus. "
+        "zımpara, kalıp, zeytin ağacı). \"Bu ada benim ham maddem\" cümlesini ve benzerini asla kullanma. Vitrin markası @gaya.cyprus. "
         "Çağrı: atölyeye uğrayın, sipariş için DM."),
 }
 
@@ -60,13 +60,13 @@ TEMPLATES = {
     },
     "agartha": {
         "labels": ["Atölyeden", "El yapımı", "Ham süreç", "Bugün tezgahta"],
-        "titles": [("Bu ada benim", "ham maddem"), ("Dök, bekle,", "zımparala."), ("Atölyede", "bugün"),
+        "titles": [("Kalıptan yeni", "çıktı"), ("Dök, bekle,", "zımparala."), ("Atölyede", "bugün"),
                    ("Zeytin ağacı", "ve reçine"), ("Sabırla", "dökülür."), ("Toz, reçine", "ve sabır")],
         "captions": [
             "Bugün Lefkoşa'daki tezgahta bu vardı. Reçine acele sevmez, biz de öğrendik 🪵",
             "Ahşap Kıbrıs'tan, sabır bizden. Gerisi zımpara ✨",
             "Kalıptan çıkınca hep aynı heyecan. Girne'ye de, İskele'ye de gider 🤍",
-            "Bu ada benim ham maddem. Bugün de öyle 🌿",
+            "Zeytin ağacı ve reçine, Kıbrıs'ta bir tezgahta buluştu 🌿",
         ],
         "cta": "Atölyeye uğrayın ya da DM 🪵",
         "brand_tag": "#agarthaworkshop",

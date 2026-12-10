@@ -97,11 +97,39 @@ def match_channel(channels, wanted, brand):
     return None
 
 
-def maintain_library(items, state, today):
-    """Buyuk videolari kucult ve kutuphane dalini tek commit'e indir (depo sismesin)."""
+def assemble_parts(items):
+    """Panel buyuk dosyalari 8 MB'lik parcalar halinde yukler; burada tek dosyada birlestirilir."""
+    for it in items:
+        parts = it.get("parts") or []
+        if not parts:
+            continue
+        dst = LIB / it["path"]
+        if dst.exists() and dst.stat().st_size == it.get("size", dst.stat().st_size):
+            continue
+        if not all((LIB / x).exists() for x in parts):
+            print(f"  eksik parca, atlandi: {it.get('id')}")
+            continue
+        with open(dst, "wb") as f:
+            for x in parts:
+                f.write((LIB / x).read_bytes())
+        print(f"  parcalar birlestirildi: {it['path']} ({len(parts)} parca)")
+
+
+def maintain_library(lib, state, today):
+    """Parcalari temizle, buyuk videolari kucult ve kutuphane dalini tek commit'e indir (depo sismesin)."""
     if not (LIB / ".git").exists():
         return
     changed = False
+    items = lib.get("items", [])
+    for it in items:
+        parts = it.get("parts") or []
+        if parts and (LIB / it["path"]).exists():
+            for x in parts:
+                (LIB / x).unlink(missing_ok=True)
+            it.pop("parts", None)
+            changed = True
+    if changed:
+        (LIB / "library.json").write_text(json.dumps({"items": items}, ensure_ascii=False, indent=1))
     for it in items:
         p = LIB / it["path"]
         if it["type"] == "video" and p.exists() and p.stat().st_size > 20_000_000:
@@ -138,6 +166,7 @@ def main():
     cfg = load_json(ROOT / "config.json", {})
     ig = ig_config(cfg)
     lib = load_json(LIB / "library.json", {})
+    assemble_parts(lib.get("items", []))
     items_all = [i for i in lib.get("items", []) if (LIB / i.get("path", "_")).exists()]
     state = load_json(STATE, {})
     hist = load_json(HIST, [])
@@ -158,19 +187,32 @@ def main():
     dry = a.mode == "test"
 
     pb, org, chans = None, None, {}
+    setup_err = None
     if slots and not dry:
         os.environ["BUFFER_API_KEY"] = os.environ.get("BUFFER_IG_API_KEY", "")
         import post_buffer as pb
-        org = pb.get_org_id()
-        ig_ch = [c for c in pb.get_channels(org) if c["service"] == "instagram"]
-        for b, bv in ig["brands"].items():
-            chans[b] = match_channel(ig_ch, bv.get("channel"), b)
+        try:
+            org = pb.get_org_id()
+            ig_ch = [c for c in pb.get_channels(org) if c["service"] == "instagram"]
+            for b, bv in ig["brands"].items():
+                chans[b] = match_channel(ig_ch, bv.get("channel"), b)
+        except Exception as e:
+            # anahtar bitmis/yanlis olabilir: yine de gecmise yaz ve kutuphane bakimini yap
+            setup_err = f"Buffer'a baglanilamadi: {e}"
+            print("  " + setup_err)
 
     failed = False
     for brand, kind, key in slots:
         items = [i for i in items_all if i["brand"] == brand]
         entry = {"time": now.isoformat(timespec="seconds"), "brand": brand, "kind": kind, "dry_run": dry,
                  "event": a.mode, "run_id": os.environ.get("GITHUB_RUN_ID")}
+        if setup_err:
+            entry.update(status="error", error=setup_err)
+            hist.append(entry)
+            failed = True
+            if key:
+                state.setdefault("slots_done", {})[key] = today
+            continue
         choice = pick(brand, kind, items, state, ig, now, rng)
         if not choice:
             entry.update(status="empty", note="Kütüphanede uygun içerik yok" +
@@ -244,7 +286,7 @@ def main():
 
     if not dry:
         try:
-            maintain_library(items_all, state, today)
+            maintain_library(lib, state, today)
         except Exception as e:
             print("  kutuphane bakimi atlandi:", e)
     STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1))
