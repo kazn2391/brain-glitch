@@ -1,0 +1,78 @@
+name: Brain Glitch - paylasim
+run-name: ${{ github.event_name == 'schedule' && 'Otomatik paylasim' || (inputs.dry_run == 'true' && 'Test videosu' || 'Elle paylasim') }}
+
+on:
+  schedule:
+    # BG-SCHEDULE-START (panel bu satirlari duzenler, saatler UTC = TR saati - 3)
+    - cron: "37 13 * * *"
+    - cron: "41 22 * * *"
+    # BG-SCHEDULE-END
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Sadece video uret, paylasma (test)"
+        type: choice
+        options: ["false", "true"]
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: brain-glitch
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Durum kontrolu
+        id: gate
+        run: |
+          python3 - <<'PY'
+          import json, os
+          cfg = json.load(open("config.json"))
+          go = not (os.environ["GITHUB_EVENT_NAME"] == "schedule" and cfg.get("paused"))
+          print("Devam" if go else "Panelden duraklatildi, atlaniyor")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("go=" + ("true" if go else "false") + "\n")
+          PY
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Sistem paketleri
+        if: steps.gate.outputs.go == 'true'
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Python paketleri
+        if: steps.gate.outputs.go == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Gecmisi al
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          if git fetch -q --depth 1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:history.json > history.json 2>/dev/null || echo "[]" > history.json
+          else
+            echo "[]" > history.json
+          fi
+
+      - name: Video uret ve paylas
+        if: steps.gate.outputs.go == 'true'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run == 'true') && '1' || '0' }}
+        run: python run.py
+
+      - name: Panel verisini guncelle
+        if: always() && steps.gate.outputs.go == 'true'
+        run: bash tools/publish_data.sh history.json:history.json out/video.mp4:latest.mp4 out/preview.jpg:preview.jpg out/meta.json:meta.json

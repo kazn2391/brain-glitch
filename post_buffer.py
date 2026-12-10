@@ -1,0 +1,214 @@
+# Brain Glitch - Buffer API ile TikTok / YouTube / X paylasimi
+# Kurulum testi:  python post_buffer.py --check
+import argparse
+import base64
+import json
+import os
+import time
+
+import requests
+
+API = "https://api.buffer.com"
+UPLOAD = "https://uploads.buffer.com/uploads"
+DEFAULT_SERVICES = "tiktok,youtube,twitter"
+
+
+class BufferError(Exception):
+    pass
+
+
+def _key():
+    k = os.environ.get("BUFFER_API_KEY", "").strip()
+    if not k:
+        raise BufferError("BUFFER_API_KEY tanimli degil (GitHub > Settings > Secrets)")
+    return k
+
+
+def gql(query, variables=None):
+    r = requests.post(API, json={"query": query, "variables": variables or {}},
+                      headers={"Authorization": f"Bearer {_key()}",
+                               "Content-Type": "application/json"}, timeout=60)
+    if r.status_code != 200:
+        raise BufferError(f"HTTP {r.status_code}: {r.text[:600]}")
+    data = r.json()
+    if data.get("errors"):
+        raise BufferError(json.dumps(data["errors"], ensure_ascii=False)[:900])
+    return data["data"]
+
+
+def get_org_id():
+    env = os.environ.get("BUFFER_ORG_ID", "").strip()
+    if env:
+        return env
+    orgs = gql("query { account { organizations { id name } } }")["account"]["organizations"]
+    if not orgs:
+        raise BufferError("Buffer hesabinda organizasyon bulunamadi")
+    return orgs[0]["id"]
+
+
+def get_channels(org_id):
+    q = """query($input: ChannelsInput!) {
+      channels(input: $input) { id name displayName service isQueuePaused }
+    }"""
+    return gql(q, {"input": {"organizationId": org_id}})["channels"]
+
+
+def _find_status(obj, aid):
+    if isinstance(obj, dict):
+        if obj.get("id") == aid and "status" in obj:
+            return obj["status"]
+        for v in obj.values():
+            s = _find_status(v, aid)
+            if s:
+                return s
+    elif isinstance(obj, list):
+        for v in obj:
+            s = _find_status(v, aid)
+            if s:
+                return s
+    return None
+
+
+def wait_ready(aid, org_id, timeout=300):
+    q = "query($input: AssetsInput!) { assets(input: $input) { id status } }"
+    delay, t0 = 5, time.time()
+    while time.time() - t0 < timeout:
+        time.sleep(delay)
+        try:
+            st = _find_status(gql(q, {"input": {"ids": [aid], "organizationId": org_id}}), aid)
+        except BufferError as e:
+            print(f"  (asset durum sorgusu calismadi, 30 sn bekleyip devam: {e})")
+            time.sleep(30)
+            return
+        if st == "ready":
+            return
+        if st == "failed":
+            raise BufferError("Buffer videoyu isleyemedi (asset failed)")
+        delay = min(delay * 2, 60)
+    raise BufferError("Video isleme zaman asimi")
+
+
+def upload_video(path, org_id):
+    size = os.path.getsize(path)
+    meta = ",".join(f"{k} {base64.b64encode(v.encode()).decode()}"
+                    for k, v in [("filename", os.path.basename(path)), ("organizationId", org_id)])
+    with open(path, "rb") as f:
+        body = f.read()
+    for attempt in range(3):
+        r = requests.post(UPLOAD, data=body, timeout=300, headers={
+            "Authorization": f"Bearer {_key()}",
+            "Tus-Resumable": "1.0.0",
+            "Content-Type": "application/offset+octet-stream",
+            "Upload-Length": str(size),
+            "Upload-Metadata": meta,
+        })
+        if r.status_code == 429:
+            time.sleep(int(r.headers.get("Retry-After", "30")))
+            continue
+        break
+    if r.status_code not in (200, 201):
+        raise BufferError(f"Video yukleme hatasi HTTP {r.status_code}: {r.text[:500]}")
+    asset = r.json()
+    if isinstance(asset.get("asset"), dict):
+        asset = asset["asset"]
+    aid = asset.get("id")
+    if not aid:
+        raise BufferError(f"Yukleme cevabinda asset id yok: {str(asset)[:300]}")
+    if asset.get("status") != "ready":
+        wait_ready(aid, org_id)
+    return aid
+
+
+MUTATION = """mutation($input: CreatePostInput!) {
+  createPost(input: $input) {
+    __typename
+    ... on PostActionSuccess { post { id } }
+    ... on MutationError { message }
+  }
+}"""
+
+
+def create_post(channel, asset_id, meta):
+    svc = channel["service"]
+    text = {"youtube": meta["youtube_description"], "twitter": meta["x_text"]}.get(
+        svc, meta["tiktok_caption"])
+    inp = {
+        "channelId": channel["id"],
+        "schedulingType": "automatic",
+        "mode": "shareNow",
+        "text": text,
+        "assets": [{"video": {"id": asset_id, "metadata": {"thumbnailOffset": 1500}}}],
+    }
+    if svc == "youtube":
+        inp["metadata"] = {"youtube": {
+            "title": meta["youtube_title"], "privacy": "public", "categoryId": "27",
+            "madeForKids": False, "notifySubscribers": True, "type": "short",
+            "embeddable": True, "license": "youtube"}}
+    elif svc == "tiktok":
+        inp["metadata"] = {"tiktok": {"title": meta["title"][:90]}}
+    res = gql(MUTATION, {"input": inp})["createPost"]
+    if res.get("__typename") != "PostActionSuccess":
+        raise BufferError(f"{res.get('__typename')}: {res.get('message')}")
+    return res["post"]["id"]
+
+
+def wanted_services(services=None):
+    if services:
+        return [s.strip().lower() for s in services]
+    raw = os.environ.get("BUFFER_SERVICES", "").strip() or DEFAULT_SERVICES
+    return [s.strip().lower() for s in raw.split(",") if s.strip()]
+
+
+def post_all(video_path, meta, services=None):
+    services = wanted_services(services)
+    org = get_org_id()
+    chans = [c for c in get_channels(org) if c["service"] in services]
+    if not chans:
+        raise BufferError(f"Buffer'da bagli kanal yok (aranan: {services})")
+    results = {}
+    for ch in chans:
+        label = f"{ch['service']}:{ch.get('displayName') or ch.get('name')}"
+        try:
+            aid = upload_video(video_path, org)
+            pid = create_post(ch, aid, meta)
+            results[label] = {"ok": True, "post_id": pid}
+            print(f"  OK  {label} -> {pid}")
+        except Exception as e:  # bir kanal patlarsa digerleri devam etsin
+            results[label] = {"ok": False, "error": str(e)[:600]}
+            print(f"  HATA {label}: {e}")
+    return results
+
+
+def check(json_path=None):
+    """Baglanti testi: hesap + kanallar. Panel bu sonucu data dalindan okur."""
+    import datetime
+    out = {"ok": False, "time": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+           "channels": [], "error": None}
+    try:
+        org = get_org_id()
+        out["org"] = org
+        for c in get_channels(org):
+            out["channels"].append({"service": c["service"], "name": c.get("displayName") or c.get("name"),
+                                    "id": c["id"], "paused": c.get("isQueuePaused")})
+        out["ok"] = True
+    except Exception as e:
+        out["error"] = str(e)[:600]
+    if json_path:
+        with open(json_path, "w") as f:
+            json.dump(out, f, indent=1, ensure_ascii=False)
+    return out
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="Baglantiyi ve kanallari listele")
+    ap.add_argument("--json", help="Sonucu bu dosyaya yaz (panel icin)")
+    a = ap.parse_args()
+    if a.check:
+        r = check(a.json)
+        if not r["ok"]:
+            print("HATA:", r["error"])
+        else:
+            print("Organizasyon:", r["org"])
+            for c in r["channels"]:
+                print(f"  {c['service']:10s} {c['name']}  (queuePaused={c['paused']})")

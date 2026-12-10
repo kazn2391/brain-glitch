@@ -1,0 +1,36 @@
+name: Brain Glitch - baglanti testi
+run-name: Baglanti testi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: brain-glitch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -q requests
+
+      - name: Buffer baglantisini test et
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+        run: python post_buffer.py --check --json check.json
+
+      - name: Panel verisini guncelle
+        if: always()
+        run: bash tools/publish_data.sh check.json:check.json
