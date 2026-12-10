@@ -16,6 +16,9 @@ DEFAULT_IG = {
     "reuse_days": 14,
     "photo_reels": False,
     "trending_audio": True,
+    "story_music": True,     # Story'ler Buffer bildirimiyle gelir; Kursat trend sesi ekleyip paylasir
+    "overlay_text": False,   # gorsellerde yazi yok; metin aciklama ve hashtag'lerde
+    "design_templates": True,  # kirmizi tonlu tasarim story'leri (yan yazi, deste, cerceve...)
     "brands": {
         "gaya": {"enabled": True, "channel": "", "feed_times": ["20:00"],
                  "story_times": ["09:00", "11:30", "14:00", "16:30", "19:00", "21:30"], "lang": "tr+en"},

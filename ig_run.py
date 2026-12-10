@@ -12,7 +12,8 @@ from pathlib import Path
 
 import cv2
 
-from generator.ig_render import (IG_TYPE, REEL_FORMATS, STORY_FORMATS, compress_video, load_image, render)
+from generator.ig_render import (DESIGN_FORMATS, IG_TYPE, REEL_FORMATS, STORY_FORMATS, compress_video, load_image,
+                                 render)
 from generator.ig_text import full_caption, make_text
 from ig_sched import TZ, due_slots, ig_config, load_json
 
@@ -61,6 +62,10 @@ def pick(brand, kind, items, state, ig, now, rng):
         fmts = list(fmts_map.get(it["type"], []))
         if kind == "feed" and it["type"] == "image" and not ig.get("photo_reels", False):
             fmts = []
+        if not ig.get("overlay_text", False):  # dergi kapagi yazisiz olmaz
+            fmts = [f for f in fmts if f != "magazine_story"]
+        if not ig.get("design_templates", True):
+            fmts = [f for f in fmts if f not in DESIGN_FORMATS]
         u = uses.get(it["id"], [])
         last = max((ts(x["t"]) for x in u if ts(x["t"])), default=None)
         is_recent = last is not None and (now - last).total_seconds() < gap_days * 86400
@@ -225,10 +230,18 @@ def main():
         item, fmt = choice
         try:
             lang = ig["brands"][brand].get("lang", "tr+en")
-            text = make_text(brand, item.get("note", ""), IG_TYPE[fmt], lang, thumb_jpeg(item), rng)
+            overlay = bool(ig.get("overlay_text", False))
+            if IG_TYPE[fmt] == "story" and not overlay:
+                text = {"source": "-"}  # yazisiz story: ne gorselde ne aciklamada metin var
+            else:
+                text = make_text(brand, item.get("note", ""), IG_TYPE[fmt], lang, thumb_jpeg(item), rng)
             extras = [LIB / x["path"] for x in pick_extras(brand, items, item, state, rng)] \
-                if fmt in ("card_story", "magazine_story") else []
-            res = render(fmt, LIB / item["path"], OUT / f"{brand}_{kind}", brand, text, rng, item["type"], extras)
+                if fmt in ("card_story", "magazine_story", "trio_story") else []
+            res = render(fmt, LIB / item["path"], OUT / f"{brand}_{kind}", brand, text, rng, item["type"], extras,
+                         overlay=overlay, lang=lang, avoid=state.get("recent_titles", [])[-8:])
+            if res.get("title"):  # tasarim sablonunun sozu gecmiste gorunsun, yakinda tekrar etmesin
+                text["title1"], text["title2"] = res["title"], ""
+                state["recent_titles"] = (state.get("recent_titles", []) + [res["title"]])[-20:]
             caption = full_caption(text) if res["ig_type"] != "story" else ""
             entry.update(item=item["id"], format=fmt, ig_type=res["ig_type"],
                          title=(text.get("title1", "") + " " + text.get("title2", "")).strip(),
@@ -240,28 +253,54 @@ def main():
                 if not ch:
                     raise RuntimeError(f"{brand} için Instagram kanalı bulunamadı. Panelde Instagram > Kanal "
                                        f"eşleştirmesini kontrol et.")
-                audio = None
+                audio, sug, note = None, None, ""
+                avoid = state.get("recent_audio", [])[-20:]
+                story_music = res["ig_type"] == "story" and ig.get("story_music", True)
                 if res["ig_type"] == "reel" and ig.get("trending_audio", True):
-                    audio, why = pb.trending_audio(ch["id"], rng, state.get("recent_audio", [])[-20:])
+                    audio, why = pb.trending_audio(ch["id"], rng, avoid)
                     entry["audio_note"] = why
                     if audio:
                         audio["audioVolume"] = 100
                         audio["videoVolume"] = 0 if fmt == "tas_reel" else 30
-                aid = pb.upload_video(res["path"], org)
-                try:
-                    pid = pb.create_ig_post(ch, aid, res["kind"], res["ig_type"], caption, audio)
-                except pb.BufferError as e:
-                    if not audio:
-                        raise
-                    entry["audio_note"] = f"ses eklenemedi, sessiz paylaşıldı: {str(e)[:160]}"
-                    audio = None
-                    pid = pb.create_ig_post(ch, pb.upload_video(res["path"], org), res["kind"], res["ig_type"],
-                                            caption, None)
-                if audio:
-                    entry["audio"] = audio["title"] + (f" · {audio.get('displayArtist')}" if audio.get("displayArtist") else "")
-                    state.setdefault("recent_audio", []).append(audio["audioId"])
+                elif story_music:
+                    # Instagram muzikli Story'yi otomatik paylastirmiyor: Buffer bildirim yollar,
+                    # Kursat onerilen trend sesi ekleyip paylasir
+                    sug, why = pb.trending_audio(ch["id"], rng, avoid)
+                    if sug:
+                        note = "🎵 Trend ses önerisi: " + sug["title"] + (
+                            f" · {sug['displayArtist']}" if sug.get("displayArtist") else "")
+                    else:
+                        entry["audio_note"] = why
+                        note = "🎵 Instagram'da Müzik > Trend'den bir ses ekle"
+                # denemeler: (bildirim, not, ses). Olmazsa bir sonrakine gecilir; en son otomatik ve sessiz.
+                tries = ([(True, note, None), (True, "", None)] if story_music else []) + \
+                    ([(False, "", audio)] if audio else []) + [(False, "", None)]
+                pid, used, last_err = None, None, None
+                for t_notify, t_note, t_audio in tries:
+                    try:
+                        pid = pb.create_ig_post(ch, pb.upload_video(res["path"], org), res["kind"], res["ig_type"],
+                                                caption, t_audio, notify=t_notify, note=t_note)
+                        used = (t_notify, t_audio)
+                        break
+                    except pb.BufferError as e:
+                        last_err = e
+                        print(f"  deneme olmadi ({'bildirim' if t_notify else 'otomatik'}"
+                              f"{', sesli' if t_audio else ''}): {str(e)[:160]}")
+                if pid is None:
+                    raise last_err
+                if story_music and not used[0]:
+                    entry["audio_note"] = f"bildirim olmadı, otomatik sessiz paylaşıldı: {str(last_err)[:160]}"
+                if audio and not used[1]:
+                    entry["audio_note"] = f"ses eklenemedi, sessiz paylaşıldı: {str(last_err)[:160]}"
+                chosen = used[1] or (sug if used[0] else None)
+                if chosen:
+                    entry["audio"] = chosen["title"] + (
+                        f" · {chosen.get('displayArtist')}" if chosen.get("displayArtist") else "")
+                    state.setdefault("recent_audio", []).append(chosen["audioId"])
                     state["recent_audio"] = state["recent_audio"][-40:]
-                results[f"instagram:{ch.get('displayName') or ch.get('name')}"] = {"ok": True, "post_id": pid}
+                entry["publish"] = "notify" if used[0] else "auto"
+                results[f"instagram:{ch.get('displayName') or ch.get('name')}"] = {
+                    "ok": True, "post_id": pid, "notify": bool(used[0])}
                 state.setdefault("uses", {}).setdefault(item["id"], []).append(
                     {"t": now.isoformat(timespec="seconds"), "fmt": fmt, "kind": kind})
             rf = state.setdefault("recent_fmts", {}).setdefault(f"{brand}:{kind}", [])

@@ -29,12 +29,14 @@ BRANDS = {
 
 # Kursat: gonderi (post) yok; Reels videodan, Story bol ve cesitli
 REEL_FORMATS = {"image": ["tas_reel"], "video": ["video_reel", "tas_video_reel"]}
-STORY_FORMATS = {"image": ["photo_story_raw", "photo_story", "tas_story", "card_story", "magazine_story"],
-                 "video": ["video_story", "tas_video_story"]}
+# tasarim sablonlari (ig_design): Kursat'in ornek verdigi tarzda, kisa marka sozleriyle
+DESIGN_FORMATS = ["side_story", "stack_story", "frame_story", "trio_story", "diary_story"]
+STORY_FORMATS = {"image": ["photo_story_raw", "photo_story", "tas_story", "card_story", "magazine_story"]
+                 + DESIGN_FORMATS, "video": ["video_story", "tas_video_story"]}
 IG_TYPE = {"photo_post": "post", "tas_post": "post", "tas_reel": "reel", "video_reel": "reel",
            "tas_video_reel": "reel", "photo_story_raw": "story", "photo_story": "story",
            "tas_story": "story", "video_story": "story", "tas_video_story": "story",
-           "card_story": "story", "magazine_story": "story"}
+           "card_story": "story", "magazine_story": "story", **{f: "story" for f in DESIGN_FORMATS}}
 PLACES = ["LEFKOŞA", "GİRNE", "İSKELE", "KIBRIS"]
 ACCENT = {"gaya": (18, 16, 14), "agartha": (28, 46, 74)}  # baslik rengi (BGR): obsidyen / ceviz
 
@@ -373,8 +375,16 @@ def _aspect_mode(w, h):
 
 
 # ---------------------------------------------------------------- formatlar
-def render(fmt, src, out_dir, brand, text, rng, src_type, extras=None):
-    """text: {label, title1, title2, cta, price}. extras: kolaj icin diger fotograflar."""
+def render(fmt, src, out_dir, brand, text, rng, src_type, extras=None, overlay=False, lang="tr+en", avoid=()):
+    """text: {label, title1, title2, cta, price}. extras: kolaj icin diger fotograflar.
+    overlay=False: gorsellerde hic yazi yok (Kursat'in tercihi); metin sadece aciklama/hashtag'e gider."""
+    if fmt in DESIGN_FORMATS:  # kendi kisa sozleriyle gelir, aciklama metnine bakmaz
+        from .ig_design import render_design
+        res = render_design(fmt, src, out_dir, brand, lang, rng, extras or [], avoid)
+        res["ig_type"], res["format"] = "story", fmt
+        return res
+    if not overlay:
+        text = None
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     fn = globals()["_" + fmt]
@@ -453,13 +463,16 @@ def _photo_story_raw(src, out_dir, brand, text, rng):
 
 def _photo_story(src, out_dir, brand, text, rng):
     img = grade(load_image(src))
-    out = framed(blurred_bg(img), img, 1.0, box=(90, 330, 990, 1500))
-    b = BRANDS[brand]
-    L = Layer()
-    L.text(b["logo"], W / 2, 150, font("serif", 54, 500), CREAM, track=b["track"] // 2)
-    L.line(W / 2, 228, 70, GOLD, 2)
-    L.text(text["label"].upper(), W / 2, 248, font("sans", 24, 500), GOLD, track=8)
-    L.blend(out)
+    if text is None:  # yazisiz: foto ortada, altin cerceve
+        out = framed(blurred_bg(img), img, 1.0, box=(80, 250, 1000, 1670))
+    else:
+        out = framed(blurred_bg(img), img, 1.0, box=(90, 330, 990, 1500))
+        b = BRANDS[brand]
+        L = Layer()
+        L.text(b["logo"], W / 2, 150, font("serif", 54, 500), CREAM, track=b["track"] // 2)
+        L.line(W / 2, 228, 70, GOLD, 2)
+        L.text(text["label"].upper(), W / 2, 248, font("sans", 24, 500), GOLD, track=8)
+        L.blend(out)
     p = out_dir / "story.jpg"
     _save_jpg(out, p)
     return {"path": str(p), "kind": "image", "preview": _preview(out, out_dir)}
@@ -471,15 +484,18 @@ def _photo_motion(src, out_dir, brand, text, rng, total, with_card):
     portrait = h / w >= 1.15
     base = cover(img, W, H) if portrait else None
     bg = blurred_bg(img)
-    hl, hl_bottom = headline_layer(brand, text["label"], text["title1"], text.get("title2"))
-    cta = text.get("cta") or BRANDS[brand]["cta"][0]
-    card = logo_layer(brand, cta)
+    if text is None:  # yazisiz: baslik ve kapanis karti yok
+        hl, hl_bottom, card, with_card = None, 180, None, False
+    else:
+        hl, hl_bottom = headline_layer(brand, text["label"], text["title1"], text.get("title2"))
+        card = logo_layer(brand, text.get("cta") or BRANDS[brand]["cta"][0])
     enc = Enc(out_dir / "video.mp4")
     main_end = total - (3.0 if with_card else 0)
     split = main_end * 0.55 if portrait else 0
     cxs, cys = rng.uniform(0.4, 0.6), rng.uniform(0.42, 0.55)
     hl_end = split if portrait else main_end
-    box = (110, 330, 970, 1250) if portrait else (90, int(hl_bottom) + 70, 990, 1250)
+    box = ((110, 330, 970, 1250) if portrait else (90, int(hl_bottom) + 70, 990, 1250)) if hl else \
+        ((90, 260, 990, 1660) if portrait else (60, 420, 1020, 1500))
     win_src = fit(img, box[2] - box[0], box[3] - box[1])
     n = int(total * FPS)
     last = None
@@ -495,7 +511,7 @@ def _photo_motion(src, out_dir, brand, text, rng, total, with_card):
                     fr = cv2.addWeighted(push(base, 1.0, 1.0, 1.07, cxs, cys), 1 - a, fr, a, 0)
             # baslik: 0.4 sn'de yukselir, bolum sonundan once soner
             ta = t - 0.4
-            if 0 <= ta and t < hl_end - 0.2:
+            if hl is not None and 0 <= ta and t < hl_end - 0.2:
                 a_in = ease(ta / 0.8)
                 a_out = 1 - ease((t - (hl_end - 0.7)) / 0.5) if t > hl_end - 0.7 else 1
                 a = a_in * a_out
@@ -517,8 +533,9 @@ def _photo_motion(src, out_dir, brand, text, rng, total, with_card):
     enc.close()
     prev_frame = push(base, 0.3, 1.0, 1.07) if portrait else framed(bg, win_src, 1, box)
     pf = prev_frame.copy()
-    scrim(pf, 230, hl_bottom + 60)
-    hl.blend(pf)
+    if hl is not None:
+        scrim(pf, 230, hl_bottom + 60)
+        hl.blend(pf)
     return {"path": str(out_dir / "video.mp4"), "kind": "video", "preview": _preview(pf, out_dir)}
 
 
@@ -568,15 +585,18 @@ def _tas_video_reel(src, out_dir, brand, text, rng, max_len=60.0, with_card=True
     info = probe(src)
     mode = _aspect_mode(info["w"], info["h"])
     max_s = min(max_len, info["dur"] or max_len)
-    hl, hl_bottom = headline_layer(brand, text["label"], text["title1"], text.get("title2"))
-    card = logo_layer(brand, text.get("cta") or BRANDS[brand]["cta"][0])
+    if text is None:  # yazisiz: sadece renk, gecis ve doku
+        hl, hl_bottom, card, with_card = None, 0, None, False
+    else:
+        hl, hl_bottom = headline_layer(brand, text["label"], text["title1"], text.get("title2"))
+        card = logo_layer(brand, text.get("cta") or BRANDS[brand]["cta"][0])
     enc = Enc(out_dir / "video.mp4", audio_src=str(src) if info["audio"] else None)
     last, first = None, None
     i = 0
     for fr in video_frames(src, max_s, mode):
         t = i / FPS
         fr = grade(fr)
-        if 0.4 <= t < 4.6:
+        if hl is not None and 0.4 <= t < 4.6:
             a = ease((t - 0.4) / 0.8) * (1 - ease((t - 4.0) / 0.5) if t > 4.0 else 1)
             scrim(fr, 230, hl_bottom + 60, 0.55 * a)
             hl.blend(fr, a, dy=18 * (1 - ease((t - 0.4) / 0.8)))
@@ -624,8 +644,30 @@ def _shadow(canvas, x0, y0, x1, y1, off=14, blur=22, strength=0.35):
     canvas[:] = (canvas.astype(np.float32) * (1 - strength * m[..., None])).astype(np.uint8)
 
 
+def _collage_clean(src, out_dir, brand, rng, extras):
+    """Yazisiz kolaj: sakin zemin, beyaz kenarli fotograflar, golge. 3+ foto varsa 1 buyuk + 2 kucuk."""
+    bg_col = rng.choice([(86, 96, 104), (70, 78, 84), (110, 118, 124), (38, 44, 50)])
+    out = np.empty((H, W, 3), np.uint8)
+    out[:] = bg_col
+    imgs = [load_image(src)] + [load_image(e) for e in extras[:2]]
+    if len(imgs) >= 3:
+        cards = [(60, 220, 1020, 1120), (60, 1160, 525, 1700), (555, 1160, 1020, 1700)]
+    else:
+        cards = [(60, 300, 1020, 1620)]
+    m = 16  # beyaz kenar
+    for i, (x0, y0, x1, y1) in enumerate(cards):
+        _shadow(out, x0, y0, x1, y1)
+        out[y0:y1, x0:x1] = (246, 246, 244)
+        _paste_cover(out, grade(imgs[i]), x0 + m, y0 + m, x1 - m, y1 - m)
+    p = out_dir / "story.jpg"
+    _save_jpg(out, p)
+    return {"path": str(p), "kind": "image", "preview": _preview(out, out_dir)}
+
+
 def _card_story(src, out_dir, brand, text, rng, extras):
     """Katalog karti: buyuk kart (sol yazi, sag urun) + alta iki kucuk kart (answear tarzi)."""
+    if text is None:
+        return _collage_clean(src, out_dir, brand, rng, extras)
     b = BRANDS[brand]
     bg_col = rng.choice([(86, 96, 104), (70, 78, 84), (110, 118, 124)])  # sicak gri-bej
     out = np.empty((H, W, 3), np.uint8)
@@ -637,8 +679,9 @@ def _card_story(src, out_dir, brand, text, rng, extras):
     for i, (x0, y0, x1, y1) in enumerate(cards):
         _shadow(out, x0, y0, x1, y1)
         out[y0:y1, x0:x1] = (248, 246, 244)
-        split = x0 + int((x1 - x0) * (0.36 if i == 0 else 0.34))
-        _paste_cover(out, grade(imgs[min(i, len(imgs) - 1)]), split, y0, x1, y1)
+        split = x0 + int((x1 - x0) * 0.36) if i == 0 else x0 + 14
+        _paste_cover(out, grade(imgs[min(i, len(imgs) - 1)]), split, y0 + (0 if i == 0 else 14), x1 - (0 if i == 0 else 14),
+                     y1 - (0 if i == 0 else 14))
     L = Layer()
     x0, y0, x1, y1 = cards[0]
     lx = x0 + int((x1 - x0) * 0.18)
@@ -654,11 +697,7 @@ def _card_story(src, out_dir, brand, text, rng, extras):
         L.text(text["price"], lx, y1 - 230, font("sans", 40, 700), OBSIDIAN)
     L.text("KIBRIS'TA, ELDE", lx, y1 - 140, font("sans", 18, 600), (90, 90, 90), track=4)
     L.text("ÜRETİLDİ", lx, y1 - 112, font("sans", 18, 600), (90, 90, 90), track=4)
-    for (cx0, cy0, cx1, cy1) in cards[1:]:
-        L.text(b["logo"], cx0 + int((cx1 - cx0) * 0.17), cy0 + 36, font("serif", 30, 600), OBSIDIAN,
-               track=max(4, b["track"] // 5))
-    L.text(" · ".join(rng.sample(PLACES[:3], 3)) + "  ·  " + b["handle"], W / 2, 1700, font("sans", 22, 600),
-           CREAM, track=3)
+    L.text(b["handle"], W / 2, 1700, font("sans", 22, 600), CREAM, track=3)
     L.blend(out)
     p = out_dir / "story.jpg"
     _save_jpg(out, p)
@@ -695,11 +734,9 @@ def _magazine_story(src, out_dir, brand, text, rng, extras):
     if text.get("title2"):
         L.text(text["title2"], W / 2, y, font("serif", 72, 600), (110, 150, 180))
         y += 86
-    tag = text.get("tagline") or f"{text['label']} · {rng.choice(PLACES)}"
+    tag = text["label"]  # yer adlari gorselde yok; aciklama ve hashtag'lerde
     L.text(tag.upper(), W / 2, min(y + 24, band_h - 80), font("sans", 28, 600), (70, 70, 70), track=8)
-    places = rng.sample(PLACES[:3], 2)
-    L.text(f"{places[0]} · {places[1]}  ·  {b['handle'].upper()}", W / 2, bar0 + 46, font("sans", 26, 600), CREAM,
-           track=3)
+    L.text(b["handle"].upper(), W / 2, bar0 + 46, font("sans", 26, 600), CREAM, track=3)
     L.blend(out)
     p = out_dir / "story.jpg"
     _save_jpg(out, p)

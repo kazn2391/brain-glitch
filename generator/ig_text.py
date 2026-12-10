@@ -20,7 +20,7 @@ BRAND_PROFILES = {
 }
 
 RULES = """Kurallar:
-- Dil tatlı, sıcak, samimi; kısa ve öz. Lefkoşa, Girne, İskele ve Kıbrıs'ı doğal şekilde an (her seferinde birini ya da ikisini, sırayı değiştir).
+- Dil tatlı, sıcak, samimi; kısa ve öz. Yer adları (Lefkoşa, Girne, İskele, Kıbrıs) asıl hashtag'lerde olsun; açıklamada en fazla bir kez, doğal geçebilir, liste gibi sıralama.
 - title1 + title2 toplam en fazla 5 kelime, cümle düzeninde, ünlem yok. title1 kanca, title2 tamamlar (boş olabilir).
 - label: 1-3 kelime (örn. "El yapımı", "Atölyeden", "Size özel", "Girne'ye gidiyor").
 - tagline: 2-4 kelimelik küçük alt satır, aralarında " · " (örn. "El yapımı · Lefkoşa").

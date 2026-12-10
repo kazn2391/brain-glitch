@@ -153,16 +153,32 @@ def create_post(channel, asset_id, meta):
 
 
 # ---------------------------------------------------------------- Instagram
-def create_ig_post(channel, asset_id, kind, ig_type, caption, audio=None):
-    """kind: image|video, ig_type: reel|story|post. Story'de aciklama gonderilmez."""
+def notify_scheduling():
+    """Buffer'in 'bildirimle paylas' secenegi (Notify Me) icin semadaki deger adini bulur."""
+    try:
+        cpi = _itype("CreatePostInput")
+        f = next((x for x in (cpi.get("inputFields") or []) if x["name"] == "schedulingType"), None)
+        enum_name = _unwrap(f["type"])[0] if f else "SchedulingType"
+        vals = [e["name"] for e in (_itype(enum_name).get("enumValues") or [])]
+        return next((v for v in vals if "notif" in v.lower()), "notification")
+    except Exception:
+        return "notification"
+
+
+def create_ig_post(channel, asset_id, kind, ig_type, caption, audio=None, notify=False, note=""):
+    """kind: image|video, ig_type: reel|story|post.
+    notify=True: Buffer telefona bildirim yollar, Kursat Instagram'da trend muzigi ekleyip paylasir
+    (Instagram muzikli Story'nin otomatik paylasilmasina izin vermiyor). note: bildirimde gorunen ses onerisi."""
     asset = {"image": {"id": asset_id}} if kind == "image" else {"video": {"id": asset_id}}
     meta = {"type": ig_type, "shouldShareToFeed": ig_type == "reel"}
     if audio and ig_type == "reel":
         meta["audio"] = audio
-    inp = {"channelId": channel["id"], "schedulingType": "automatic", "mode": "shareNow", "assets": [asset],
-           "metadata": {"instagram": meta}}
+    inp = {"channelId": channel["id"], "schedulingType": notify_scheduling() if notify else "automatic",
+           "mode": "shareNow", "assets": [asset], "metadata": {"instagram": meta}}
     if ig_type != "story" and caption:
         inp["text"] = caption
+    elif notify and note:
+        inp["text"] = note
     res = gql(MUTATION, {"input": inp})["createPost"]
     if res.get("__typename") != "PostActionSuccess":
         raise BufferError(f"{res.get('__typename')}: {res.get('message')}")
@@ -170,7 +186,7 @@ def create_ig_post(channel, asset_id, kind, ig_type, caption, audio=None):
 
 
 _TYPE_Q = """query($n: String!) { __type(name: $n) { name kind
-  fields { name args { name type { ...T } } type { ...T } }
+  fields { name args { name type { ...T } } type { ...T } } inputFields { name type { ...T } }
   possibleTypes { name } enumValues { name } } }
 fragment T on __Type { name kind ofType { name kind ofType { name kind ofType { name kind } } } }"""
 _type_cache = {}
