@@ -16,10 +16,13 @@
   ],
   "live_once": true,
   "instagram": {
-    "paused": true,
+    "paused": false,
     "reuse_days": 14,
     "photo_reels": false,
     "trending_audio": true,
+    "story_music": true,
+    "overlay_text": false,
+    "design_templates": true,
     "brands": {
       "gaya": {
         "enabled": true,
@@ -54,6 +57,7 @@
         "lang": "tr+en"
       }
     },
-    "skip_claude": true
+    "skip_claude": true,
+    "live_once": true
   }
 }
