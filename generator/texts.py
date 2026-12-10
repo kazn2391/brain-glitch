@@ -136,13 +136,23 @@ QUESTIONS = ["Did it work for you? 👇", "Did your brain glitch? 👇", "How lo
 
 TAGS_BASE = ["opticalillusion", "illusion", "brainglitch", "mindblown", "eyetest", "brain"]
 TAGS_KIND = {
-    "afterimage_scene": ["afterimage", "colorillusion", "science"],
-    "afterimage_flag": ["flags", "geography", "guesstheflag"],
-    "spiral": ["spiral", "trippy", "motionillusion"],
-    "troxler": ["troxlereffect", "science", "psychology"],
-    "lilac": ["lilacchaser", "science", "psychology"],
-    "mib": ["psychology", "science", "neuroscience"],
-    "grid": ["scintillatinggrid", "eyetest", "science"],
+    "afterimage_scene": ["afterimage", "colorillusion", "brainteaser", "science"],
+    "afterimage_flag": ["guesstheflag", "flagquiz", "geography", "flags"],
+    "spiral": ["spiralillusion", "motionillusion", "trippy", "hypnotic"],
+    "troxler": ["troxlereffect", "brainteaser", "psychology", "science"],
+    "lilac": ["lilacchaser", "colorillusion", "psychology", "science"],
+    "mib": ["motioninducedblindness", "brainteaser", "neuroscience", "psychology"],
+    "grid": ["scintillatinggrid", "eyetest", "brainteaser", "science"],
+}
+# Aramada cikmak icin her ture ait anahtar ifade (SEO)
+KEYPHRASE = {
+    "afterimage_scene": "color afterimage illusion",
+    "afterimage_flag": "flag afterimage illusion quiz",
+    "spiral": "spiral motion aftereffect illusion",
+    "troxler": "Troxler fading illusion",
+    "lilac": "lilac chaser illusion",
+    "mib": "motion induced blindness illusion",
+    "grid": "scintillating grid illusion",
 }
 
 
@@ -158,19 +168,26 @@ def pick_on_screen(rng, kind, info):
 
 def make_meta(rng, kind, info, why):
     title = fmt(rng.choice(TITLES[kind]), info)
+    kp = KEYPHRASE[kind]
+    yt_title = title if "illusion" in title.lower() else f"{title} | Optical Illusion"
+    if len(yt_title) > 100:
+        yt_title = title
     q = rng.choice(QUESTIONS)
-    tags = TAGS_BASE[:4] + rng.sample(TAGS_BASE[4:], 1) + TAGS_KIND[kind][:2]
+    tags = TAGS_BASE[:3] + TAGS_KIND[kind][:3] + [rng.choice(TAGS_BASE[3:])]
     hashtags = " ".join("#" + t for t in tags)
-    yt_desc = f"{title}\n\n{why}\n\nA new brain glitch every day. {q}\n\n{hashtags} #shorts"
-    tiktok = f"{title} {q}\n\n{hashtags} #fyp"
-    x_short = " ".join("#" + t for t in tags[:3])
-    x_text = f"{title}\n\n{q}\n\n{x_short}"
+    yt_desc = (f"{title}\n\nOptical illusion: {kp}. {why}\n\n"
+               f"A new optical illusion / brain test every day. {q}\n\n{hashtags} #shorts")
+    # TikTok en fazla 5 hashtag kabul ediyor (Agustos 2025'ten beri)
+    tt_tags = " ".join("#" + t for t in [TAGS_BASE[0], TAGS_KIND[kind][0], TAGS_KIND[kind][1], "brainglitch", "fyp"])
+    tiktok = f"{title} {kp.capitalize()}, a quick brain test. {q}\n\n{tt_tags}"
+    x_short = " ".join("#" + t for t in [TAGS_BASE[0], TAGS_KIND[kind][0]])
+    x_text = f"{title}\n\n{kp.capitalize()}. {q}\n\n{x_short}"
     if len(x_text) > 270:
         x_text = f"{title}\n\n{x_short}"[:270]
     return {
         "kind": kind,
         "title": title[:100],
-        "youtube_title": title[:100],
+        "youtube_title": yt_title[:100],
         "youtube_description": yt_desc[:4900],
         "tiktok_caption": tiktok[:2100],
         "x_text": x_text,

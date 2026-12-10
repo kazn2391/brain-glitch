@@ -1,0 +1,91 @@
+name: Brain Glitch - instagram
+run-name: ${{ github.event_name == 'schedule' && 'Instagram zamanlayici' || (inputs.mode == 'test' && 'Instagram test' || 'Instagram simdi') }}
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # her saat; zamani gelen story/reels varsa paylasir (saatler panelden)
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = paylasmadan uret, now = simdi paylas"
+        type: choice
+        options: ["test", "now"]
+        default: "test"
+      brand:
+        type: choice
+        options: ["any", "gaya", "agartha"]
+        default: "any"
+      slot:
+        description: "story ya da feed (reels)"
+        type: choice
+        options: ["story", "feed"]
+        default: "story"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+jobs:
+  ig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Durumu al
+        run: |
+          echo "{}" > ig_state.json; echo "[]" > ig_history.json
+          if git fetch -q --depth 1 origin ig-data 2>/dev/null; then
+            git show FETCH_HEAD:ig_state.json > ig_state.json 2>/dev/null || echo "{}" > ig_state.json
+            git show FETCH_HEAD:ig_history.json > ig_history.json 2>/dev/null || echo "[]" > ig_history.json
+          fi
+
+      - name: Zaman kontrolu
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+        run: python3 ig_sched.py --gate
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Sistem paketleri
+        if: steps.gate.outputs.go == 'true'
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Python paketleri
+        if: steps.gate.outputs.go == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Kutuphaneyi al
+        if: steps.gate.outputs.go == 'true'
+        run: git clone -q --depth 1 --branch ig-media "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ig || mkdir -p ig
+
+      - name: Instagram paylasimi
+        if: steps.gate.outputs.go == 'true'
+        env:
+          BUFFER_IG_API_KEY: ${{ secrets.BUFFER_IG_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODE: ${{ github.event_name == 'schedule' && 'auto' || inputs.mode }}
+          BRAND: ${{ inputs.brand || 'any' }}
+          SLOT: ${{ inputs.slot || 'story' }}
+        run: python ig_run.py --mode "$MODE" --brand "$BRAND" --slot "$SLOT"
+
+      - name: Panel verisini guncelle
+        if: always() && steps.gate.outputs.go == 'true'
+        env:
+          DATA_BRANCH: ig-data
+        run: |
+          bash tools/publish_data.sh ig_state.json:ig_state.json ig_history.json:ig_history.json \
+            out/ig/ig_last_gaya.json:ig_last_gaya.json out/ig/ig_last_gaya.jpg:ig_last_gaya.jpg \
+            out/ig/ig_last_gaya.mp4:ig_last_gaya.mp4 out/ig/ig_last_gaya_preview.jpg:ig_last_gaya_preview.jpg \
+            out/ig/ig_last_agartha.json:ig_last_agartha.json out/ig/ig_last_agartha.jpg:ig_last_agartha.jpg \
+            out/ig/ig_last_agartha.mp4:ig_last_agartha.mp4 out/ig/ig_last_agartha_preview.jpg:ig_last_agartha_preview.jpg

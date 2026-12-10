@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 history.json
 check.json
+ig_state.json
+ig_history.json
+check_ig.json
+ig/

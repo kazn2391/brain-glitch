@@ -31,6 +31,12 @@ jobs:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
         run: python post_buffer.py --check --json check.json
 
+      - name: Instagram baglantisini test et
+        env:
+          BUFFER_IG_API_KEY: ${{ secrets.BUFFER_IG_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python ig_check.py --json check_ig.json
+
       - name: Panel verisini guncelle
         if: always()
-        run: bash tools/publish_data.sh check.json:check.json
+        run: bash tools/publish_data.sh check.json:check.json check_ig.json:check_ig.json

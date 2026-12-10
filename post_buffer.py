@@ -152,6 +152,116 @@ def create_post(channel, asset_id, meta):
     return res["post"]["id"]
 
 
+# ---------------------------------------------------------------- Instagram
+def create_ig_post(channel, asset_id, kind, ig_type, caption, audio=None):
+    """kind: image|video, ig_type: reel|story|post. Story'de aciklama gonderilmez."""
+    asset = {"image": {"id": asset_id}} if kind == "image" else {"video": {"id": asset_id}}
+    meta = {"type": ig_type, "shouldShareToFeed": ig_type == "reel"}
+    if audio and ig_type == "reel":
+        meta["audio"] = audio
+    inp = {"channelId": channel["id"], "schedulingType": "automatic", "mode": "shareNow", "assets": [asset],
+           "metadata": {"instagram": meta}}
+    if ig_type != "story" and caption:
+        inp["text"] = caption
+    res = gql(MUTATION, {"input": inp})["createPost"]
+    if res.get("__typename") != "PostActionSuccess":
+        raise BufferError(f"{res.get('__typename')}: {res.get('message')}")
+    return res["post"]["id"]
+
+
+_TYPE_Q = """query($n: String!) { __type(name: $n) { name kind
+  fields { name args { name type { ...T } } type { ...T } }
+  possibleTypes { name } enumValues { name } } }
+fragment T on __Type { name kind ofType { name kind ofType { name kind ofType { name kind } } } }"""
+_type_cache = {}
+
+
+def _itype(name):
+    if name not in _type_cache:
+        _type_cache[name] = gql(_TYPE_Q, {"n": name})["__type"] or {}
+    return _type_cache[name]
+
+
+def _unwrap(t):
+    is_list = False
+    while t and t.get("name") is None:
+        if t.get("kind") == "LIST":
+            is_list = True
+        t = t.get("ofType")
+    return (t or {}).get("name"), (t or {}).get("kind"), is_list
+
+
+AUDIO_KEYS = ["audioId", "id", "title", "duration", "durationMs", "type", "displayArtist", "artist",
+              "creatorUsername"]
+
+
+def _audio_list_path(type_name, depth=0):
+    """Basarili cevapta ses listesini bul: [alan, (alan2)] ve oge tipinin alanlari."""
+    t = _itype(type_name)
+    for f in t.get("fields") or []:
+        name, kind, is_list = _unwrap(f["type"])
+        if kind != "OBJECT":
+            continue
+        sub = {x["name"] for x in (_itype(name).get("fields") or [])}
+        if is_list and ("audioId" in sub or ("id" in sub and "title" in sub)):
+            return [f["name"]], [k for k in AUDIO_KEYS if k in sub]
+        if depth < 1:
+            r = _audio_list_path(name, depth + 1)
+            if r:
+                return [f["name"]] + r[0], r[1]
+    return None
+
+
+def trending_audio(channel_id, rng, avoid=()):
+    """Instagram'in trend seslerinden birini secer (Buffer API). Olmazsa None + sebep."""
+    try:
+        q = next((f for f in _itype("Query").get("fields") or [] if f["name"].lower() == "trendinginstagramaudio"), None)
+        if not q:
+            return None, "Buffer API'de trend ses sorgusu yok"
+        arg = q["args"][0]
+        arg_type = _unwrap(arg["type"])[0]
+        ret_name, ret_kind, _ = _unwrap(q["type"])
+        rt = _itype(ret_name)
+        members = [p["name"] for p in (rt.get("possibleTypes") or [])] or [ret_name]
+        success = next((m for m in members if "success" in m.lower()), members[0])
+        found = _audio_list_path(success)
+        if not found:
+            return None, "trend ses listesi okunamadi"
+        path, keys = found
+        enum_vals = [e["name"] for e in (_itype("InstagramAudioType").get("enumValues") or [])]
+        order = sorted(enum_vals, key=lambda v: 0 if "music" in v.lower() else 1)
+        sel = " ".join(keys)
+        inner = sel
+        for fld in reversed(path):
+            inner = f"{fld} {{ {inner} }}"
+        query = (f"query($input: {arg_type}!) {{ {q['name']}({arg['name']}: $input) {{ __typename "
+                 f"... on {success} {{ {inner} }} }} }}")
+        for av in order or ["music"]:
+            d = gql(query, {"input": {"audioType": av, "channelId": channel_id}})[q["name"]]
+            if d.get("__typename") != success:
+                return None, f"{d.get('__typename')}: Instagram'i Buffer'a Facebook ile baglamak gerekebilir"
+            items = d
+            for fld in path:
+                items = items.get(fld) if isinstance(items, dict) else None
+            items = [x for x in (items or []) if (x.get("audioId") or x.get("id")) not in set(avoid)]
+            if not items:
+                continue
+            it = rng.choice(items[:10])
+            dur = int(it.get("duration") or it.get("durationMs") or 30000)
+            if dur < 1000:
+                dur *= 1000
+            audio = {"audioId": str(it.get("audioId") or it.get("id")), "title": it.get("title") or "Trend ses",
+                     "duration": dur, "type": it.get("type") or av}
+            if it.get("displayArtist") or it.get("artist"):
+                audio["displayArtist"] = it.get("displayArtist") or it.get("artist")
+            if it.get("creatorUsername"):
+                audio["creatorUsername"] = it["creatorUsername"]
+            return audio, None
+        return None, "trend ses bulunamadi"
+    except Exception as e:
+        return None, f"trend ses alinamadi: {str(e)[:200]}"
+
+
 def wanted_services(services=None):
     if services:
         return [s.strip().lower() for s in services]

@@ -4,8 +4,8 @@ run-name: ${{ github.event_name == 'schedule' && 'Otomatik paylasim' || (inputs.
 on:
   schedule:
     # BG-SCHEDULE-START (panel bu satirlari duzenler, saatler UTC = TR saati - 3)
-    - cron: "37 13 * * *"
     - cron: "41 22 * * *"
+    - cron: "37 13 * * *"
     # BG-SCHEDULE-END
   workflow_dispatch:
     inputs:
