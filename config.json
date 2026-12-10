@@ -14,5 +14,46 @@
     "mib",
     "grid"
   ],
-  "live_once": true
+  "live_once": true,
+  "instagram": {
+    "paused": true,
+    "reuse_days": 14,
+    "photo_reels": false,
+    "trending_audio": true,
+    "brands": {
+      "gaya": {
+        "enabled": true,
+        "channel": "",
+        "feed_times": [
+          "20:00"
+        ],
+        "story_times": [
+          "09:00",
+          "11:30",
+          "14:00",
+          "16:30",
+          "19:00",
+          "21:30"
+        ],
+        "lang": "tr+en"
+      },
+      "agartha": {
+        "enabled": true,
+        "channel": "",
+        "feed_times": [
+          "18:30"
+        ],
+        "story_times": [
+          "09:30",
+          "12:00",
+          "14:30",
+          "17:00",
+          "19:30",
+          "22:00"
+        ],
+        "lang": "tr+en"
+      }
+    },
+    "skip_claude": true
+  }
 }
