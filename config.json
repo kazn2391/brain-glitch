@@ -1,5 +1,18 @@
 {
-  "paused": true,
-  "services": ["tiktok", "youtube", "twitter"],
-  "kinds": ["afterimage_scene", "afterimage_flag", "spiral", "troxler", "lilac", "mib", "grid"]
+  "paused": false,
+  "services": [
+    "tiktok",
+    "youtube",
+    "twitter"
+  ],
+  "kinds": [
+    "afterimage_scene",
+    "afterimage_flag",
+    "spiral",
+    "troxler",
+    "lilac",
+    "mib",
+    "grid"
+  ],
+  "live_once": true
 }
