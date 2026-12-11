@@ -1,5 +1,5 @@
 name: Brain Glitch - paylasim
-run-name: ${{ github.event_name == 'schedule' && 'Otomatik paylasim' || (inputs.dry_run == 'true' && 'Test videosu' || 'Elle paylasim') }}
+run-name: ${{ (github.event_name == 'schedule' || inputs.auto == 'true') && 'Otomatik paylasim' || (inputs.dry_run == 'true' && 'Test videosu' || 'Elle paylasim') }}
 
 on:
   schedule:
@@ -13,6 +13,11 @@ on:
     inputs:
       dry_run:
         description: "Sadece video uret, paylasma (test)"
+        type: choice
+        options: ["false", "true"]
+        default: "false"
+      auto:
+        description: "Saat tarafindan: sadece zamani gelmisse paylas"
         type: choice
         options: ["false", "true"]
         default: "false"
@@ -33,17 +38,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Gecmisi al
+        run: |
+          if git fetch -q --depth 1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:history.json > history.json 2>/dev/null || echo "[]" > history.json
+          else
+            echo "[]" > history.json
+          fi
+
       - name: Durum kontrolu
         id: gate
-        run: |
-          python3 - <<'PY'
-          import json, os
-          cfg = json.load(open("config.json"))
-          go = not (os.environ["GITHUB_EVENT_NAME"] == "schedule" and cfg.get("paused"))
-          print("Devam" if go else "Panelden duraklatildi, atlaniyor")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write("go=" + ("true" if go else "false") + "\n")
-          PY
+        env:
+          EVENT: ${{ github.event_name }}
+          AUTO: ${{ inputs.auto }}
+        run: python3 bg_sched.py --gate
 
       - uses: actions/setup-python@v5
         if: steps.gate.outputs.go == 'true'
@@ -58,15 +66,6 @@ jobs:
       - name: Python paketleri
         if: steps.gate.outputs.go == 'true'
         run: pip install -r requirements.txt
-
-      - name: Gecmisi al
-        if: steps.gate.outputs.go == 'true'
-        run: |
-          if git fetch -q --depth 1 origin data 2>/dev/null; then
-            git show FETCH_HEAD:history.json > history.json 2>/dev/null || echo "[]" > history.json
-          else
-            echo "[]" > history.json
-          fi
 
       - name: Video uret ve paylas
         if: steps.gate.outputs.go == 'true'

@@ -1,15 +1,15 @@
 name: Brain Glitch - instagram
-run-name: ${{ github.event_name == 'schedule' && 'Instagram zamanlayici' || (inputs.mode == 'test' && 'Instagram test' || 'Instagram simdi') }}
+run-name: ${{ (github.event_name == 'schedule' || inputs.mode == 'auto') && 'Instagram zamanlayici' || (inputs.mode == 'test' && 'Instagram test' || 'Instagram simdi') }}
 
 on:
   schedule:
-    - cron: "7 * * * *"   # her saat; zamani gelen story/reels varsa paylasir (saatler panelden)
+    - cron: "17 * * * *"   # yedek; asil tetikleyici saat.yml (her 10 dk + cron-job.org)
   workflow_dispatch:
     inputs:
       mode:
         description: "test = paylasmadan uret, now = simdi paylas"
         type: choice
-        options: ["test", "now"]
+        options: ["test", "now", "auto"]
         default: "test"
       brand:
         type: choice
@@ -49,6 +49,7 @@ jobs:
         id: gate
         env:
           EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
         run: python3 ig_sched.py --gate
 
       - uses: actions/setup-python@v5

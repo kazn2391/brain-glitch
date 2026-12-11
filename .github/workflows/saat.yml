@@ -1,0 +1,48 @@
+name: Saat - zamanlayici
+run-name: Saat kontrolu
+
+# GitHub'in kendi saati aksayabiliyor; bu is hem burada her 10 dakikada bir, hem de disaridan
+# (cron-job.org) tetiklenir. Zamani gelen paylasim varsa ilgili isi baslatir, yoksa hemen biter.
+on:
+  schedule:
+    - cron: "4,14,24,34,44,54 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: saat
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Durumlari al
+        run: |
+          echo "{}" > ig_state.json; echo "[]" > history.json
+          if git fetch -q --depth 1 origin ig-data 2>/dev/null; then
+            git show FETCH_HEAD:ig_state.json > ig_state.json 2>/dev/null || echo "{}" > ig_state.json
+          fi
+          if git fetch -q --depth 1 origin data 2>/dev/null; then
+            git show FETCH_HEAD:history.json > history.json 2>/dev/null || echo "[]" > history.json
+          fi
+
+      - name: Zamani gelen var mi
+        id: due
+        run: python3 saat.py
+
+      - name: Instagram'i baslat
+        if: steps.due.outputs.ig == 'true'
+        run: gh workflow run instagram.yml --ref "${GITHUB_REF_NAME}" -f mode=auto
+
+      - name: Brain Glitch'i baslat
+        if: steps.due.outputs.bg == 'true'
+        run: gh workflow run autopost.yml --ref "${GITHUB_REF_NAME}" -f auto=true

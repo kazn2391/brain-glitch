@@ -78,7 +78,7 @@ if __name__ == "__main__" and "--gate" in sys.argv:
     cfg = load_json(ROOT / "config.json", {})
     ig = ig_config(cfg)
     state = load_json(ROOT / "ig_state.json", {})
-    if event != "schedule":
+    if event != "schedule" and os.environ.get("MODE") != "auto":
         go, why = True, "elle baslatildi"
     elif ig.get("paused"):
         go, why = False, "Instagram duraklatilmis"
