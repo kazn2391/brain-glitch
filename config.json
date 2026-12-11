@@ -16,7 +16,7 @@
   ],
   "live_once": true,
   "instagram": {
-    "paused": false,
+    "paused": true,
     "reuse_days": 14,
     "photo_reels": false,
     "trending_audio": true,
