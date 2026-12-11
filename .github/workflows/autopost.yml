@@ -5,6 +5,7 @@ on:
   schedule:
     # BG-SCHEDULE-START (panel bu satirlari duzenler, saatler UTC = TR saati - 3)
     - cron: "41 22 * * *"
+    - cron: "15 9 * * *"
     - cron: "37 13 * * *"
     - cron: "30 17 * * *"
     # BG-SCHEDULE-END
