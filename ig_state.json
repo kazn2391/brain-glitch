@@ -1,0 +1,159 @@
+{
+ "recent_fmts": {
+  "agartha:story": [
+   "side_story",
+   "photo_story_raw",
+   "video_story",
+   "photo_story",
+   "diary_story",
+   "trio_story",
+   "card_story",
+   "tas_video_story",
+   "stack_story",
+   "side_story",
+   "video_story",
+   "frame_story"
+  ],
+  "agartha:feed": [
+   "video_reel",
+   "tas_video_reel",
+   "tas_video_reel"
+  ]
+ },
+ "recent_titles": [
+  "tek parça",
+  "atölyeden",
+  "today’s frames",
+  "zeytin ağacı & reçine",
+  "olive wood & resin",
+  "el yapımı",
+  "hand made"
+ ],
+ "uses": {
+  "amxhyou6xho9": [
+   {
+    "t": "2026-12-11T11:26:59+03:00",
+    "fmt": "side_story",
+    "kind": "story"
+   }
+  ],
+  "amxhyokuinv4": [
+   {
+    "t": "2026-12-11T13:08:02+03:00",
+    "fmt": "video_reel",
+    "kind": "feed"
+   }
+  ],
+  "amxhyowm1nv7": [
+   {
+    "t": "2026-12-11T13:08:02+03:00",
+    "fmt": "photo_story_raw",
+    "kind": "story"
+   }
+  ],
+  "amxhz28l2vq1": [
+   {
+    "t": "2026-12-11T13:08:02+03:00",
+    "fmt": "video_story",
+    "kind": "story"
+   }
+  ],
+  "amxhz51a2jee": [
+   {
+    "t": "2026-12-11T13:08:02+03:00",
+    "fmt": "photo_story",
+    "kind": "story"
+   }
+  ],
+  "amxhzev0fvcs": [
+   {
+    "t": "2026-12-11T19:51:15+03:00",
+    "fmt": "tas_video_reel",
+    "kind": "feed"
+   }
+  ],
+  "amxhz5nwev41": [
+   {
+    "t": "2026-12-11T19:51:15+03:00",
+    "fmt": "diary_story",
+    "kind": "story"
+   }
+  ],
+  "amxhz5q4op6l": [
+   {
+    "t": "2026-12-11T19:51:15+03:00",
+    "fmt": "trio_story",
+    "kind": "story"
+   }
+  ],
+  "amxhzesrvgmg": [
+   {
+    "t": "2026-12-11T22:02:13+03:00",
+    "fmt": "card_story",
+    "kind": "story"
+   }
+  ],
+  "amxhzfc04bzc": [
+   {
+    "t": "2026-12-12T09:31:24+03:00",
+    "fmt": "tas_video_story",
+    "kind": "story"
+   }
+  ],
+  "amxhzff0bmdd": [
+   {
+    "t": "2026-12-12T12:01:37+03:00",
+    "fmt": "stack_story",
+    "kind": "story"
+   }
+  ],
+  "amxhzfjuwhi0": [
+   {
+    "t": "2026-12-12T12:21:09+03:00",
+    "fmt": "tas_video_reel",
+    "kind": "feed"
+   }
+  ],
+  "amxhzfhco1gz": [
+   {
+    "t": "2026-12-12T12:21:09+03:00",
+    "fmt": "side_story",
+    "kind": "story"
+   }
+  ],
+  "amxhzfw584jc": [
+   {
+    "t": "2026-12-12T13:01:57+03:00",
+    "fmt": "video_story",
+    "kind": "story"
+   }
+  ],
+  "amxjaxl140gc": [
+   {
+    "t": "2026-12-12T14:31:24+03:00",
+    "fmt": "frame_story",
+    "kind": "story"
+   }
+  ]
+ },
+ "last_squash": "2026-12-12",
+ "slots_done": {
+  "gaya:story:11:30": "2026-12-12",
+  "agartha:feed:12:20": "2026-12-12",
+  "agartha:story:12:00": "2026-12-12",
+  "agartha:story:12:15": "2026-12-12",
+  "agartha:story:13:00": "2026-12-12",
+  "gaya:story:19:00": "2026-12-11",
+  "agartha:feed:18:30": "2026-12-11",
+  "agartha:story:17:00": "2026-12-11",
+  "agartha:story:19:30": "2026-12-11",
+  "gaya:feed:20:00": "2026-12-11",
+  "gaya:story:21:30": "2026-12-11",
+  "agartha:story:22:00": "2026-12-11",
+  "gaya:story:09:00": "2026-12-12",
+  "agartha:story:09:30": "2026-12-12",
+  "gaya:story:14:00": "2026-12-12",
+  "agartha:story:14:30": "2026-12-12",
+  "gaya:story:16:30": "2026-12-12"
+ }
+}

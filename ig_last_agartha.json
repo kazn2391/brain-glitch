@@ -1,0 +1,26 @@
+{
+ "time": "2026-12-12T14:31:24+03:00",
+ "brand": "agartha",
+ "kind": "story",
+ "dry_run": false,
+ "event": "auto",
+ "run_id": "48968991502",
+ "item": "amxjaxl140gc",
+ "format": "frame_story",
+ "ig_type": "story",
+ "title": "hand made",
+ "caption": "",
+ "text_source": "-",
+ "note": "",
+ "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+ "publish": "notify",
+ "status": "ok",
+ "results": {
+  "instagram:agartha_workshop_cyprus": {
+   "ok": true,
+   "post_id": "6b1d308e669944ad5fcda445",
+   "notify": true
+  }
+ },
+ "media": "ig_last_agartha.jpg"
+}

@@ -1,0 +1,542 @@
+[
+ {
+  "time": "2026-12-10T22:41:50+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": true,
+  "event": "test",
+  "run_id": "48631071878",
+  "item": "amxhyokuinv4",
+  "format": "video_story",
+  "ig_type": "story",
+  "title": "Zeytin ağacı ve reçine",
+  "caption": "",
+  "text_source": "template",
+  "note": "",
+  "status": "ok",
+  "results": {}
+ },
+ {
+  "time": "2026-12-10T22:43:40+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": true,
+  "event": "test",
+  "run_id": "48631434070",
+  "item": "amxhyokuinv4",
+  "format": "tas_video_story",
+  "ig_type": "story",
+  "title": "Bu ada benim ham maddem",
+  "caption": "",
+  "text_source": "template",
+  "note": "",
+  "status": "ok",
+  "results": {}
+ },
+ {
+  "time": "2026-12-10T23:03:14+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": true,
+  "event": "test",
+  "run_id": "48635150088",
+  "item": "amxhyou6xho9",
+  "format": "card_story",
+  "ig_type": "story",
+  "title": "Toz, reçine ve sabır",
+  "caption": "",
+  "text_source": "template",
+  "note": "",
+  "status": "ok",
+  "results": {}
+ },
+ {
+  "time": "2026-12-10T23:32:07+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": true,
+  "event": "test",
+  "run_id": "48640770880",
+  "item": "amxhyou6xho9",
+  "format": "tas_story",
+  "ig_type": "story",
+  "title": "Toz, reçine ve sabır",
+  "caption": "",
+  "text_source": "template",
+  "note": "",
+  "status": "ok",
+  "results": {}
+ },
+ {
+  "time": "2026-12-10T23:38:10+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": true,
+  "event": "test",
+  "run_id": "48642018970",
+  "item": "amxhyou6xho9",
+  "format": "stack_story",
+  "ig_type": "story",
+  "title": "tek parça",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "status": "ok",
+  "results": {}
+ },
+ {
+  "time": "2026-12-11T11:26:59+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "now",
+  "run_id": "48744705923",
+  "item": "amxhyou6xho9",
+  "format": "side_story",
+  "ig_type": "story",
+  "title": "atölyeden",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1bb3d5e7ce130975e312aa",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-11T13:08:02+03:00",
+  "brand": "gaya",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48760625439",
+  "status": "empty",
+  "note": "Kütüphanede uygun içerik yok"
+ },
+ {
+  "time": "2026-12-11T13:08:02+03:00",
+  "brand": "agartha",
+  "kind": "feed",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48760625439",
+  "item": "amxhyokuinv4",
+  "format": "video_reel",
+  "ig_type": "reel",
+  "title": "Zeytin ağacı ve reçine",
+  "caption": "Kalıptan çıkınca hep aynı heyecan. Girne'ye de, İskele'ye de gider 🤍\n\nAtölyeye uğrayın ya da DM 🪵\n\n#agarthaworkshop #girne #lefkoşa #zeytinağacı #olivewood",
+  "text_source": "template",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "auto",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1bcb8ae8ba298c78b58483",
+    "notify": false
+   }
+  }
+ },
+ {
+  "time": "2026-12-11T13:08:02+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48760625439",
+  "item": "amxhyowm1nv7",
+  "format": "photo_story_raw",
+  "ig_type": "story",
+  "title": "",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1bcb953075f3a7d026a3b8",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-11T13:08:02+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48760625439",
+  "item": "amxhz28l2vq1",
+  "format": "video_story",
+  "ig_type": "story",
+  "title": "",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1bcb9fe8ba298c78b589ed",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-11T13:08:02+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48760625439",
+  "item": "amxhz51a2jee",
+  "format": "photo_story",
+  "ig_type": "story",
+  "title": "",
+  "caption": "",
+  "text_source": "-",
+  "note": "Çanta tasarimları",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1bcba1dbdd42ce3adaa598",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-11T19:51:15+03:00",
+  "brand": "gaya",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48829539404",
+  "status": "empty",
+  "note": "Kütüphanede uygun içerik yok"
+ },
+ {
+  "time": "2026-12-11T19:51:15+03:00",
+  "brand": "agartha",
+  "kind": "feed",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48829539404",
+  "item": "amxhzev0fvcs",
+  "format": "tas_video_reel",
+  "ig_type": "reel",
+  "title": "Sabırla dökülür.",
+  "caption": "Ahşap Kıbrıs'tan, sabır bizden. Gerisi zımpara ✨\n\nAtölyeye uğrayın ya da DM 🪵\n@gaya.cyprus\n\n#agarthaworkshop #kıbrıs #northcyprus #epoxyresin #zeytinağacı",
+  "text_source": "template",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "auto",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1c2a0ef0acc85badd13190",
+    "notify": false
+   }
+  }
+ },
+ {
+  "time": "2026-12-11T19:51:15+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48829539404",
+  "item": "amxhz5nwev41",
+  "format": "diary_story",
+  "ig_type": "story",
+  "title": "today’s frames",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1c2a1a8f298016c6504f22",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-11T19:51:15+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48829539404",
+  "item": "amxhz5q4op6l",
+  "format": "trio_story",
+  "ig_type": "story",
+  "title": "zeytin ağacı & reçine",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1c2a1c2db604a5088f4956",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-11T20:01:46+03:00",
+  "brand": "gaya",
+  "kind": "feed",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48831497805",
+  "status": "empty",
+  "note": "Kütüphanede uygun içerik yok (Reels için video yükle)"
+ },
+ {
+  "time": "2026-12-11T21:31:49+03:00",
+  "brand": "gaya",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48848109929",
+  "status": "empty",
+  "note": "Kütüphanede uygun içerik yok"
+ },
+ {
+  "time": "2026-12-11T22:02:13+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48853630013",
+  "item": "amxhzesrvgmg",
+  "format": "card_story",
+  "ig_type": "story",
+  "title": "",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1c48b8493a6639d48e07bf",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-12T09:01:36+03:00",
+  "brand": "gaya",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48939277386",
+  "status": "empty",
+  "note": "Kütüphanede uygun içerik yok"
+ },
+ {
+  "time": "2026-12-12T09:31:24+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48941949470",
+  "item": "amxhzfc04bzc",
+  "format": "tas_video_story",
+  "ig_type": "story",
+  "title": "",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1cea4a6424bceeb2ff67be",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-12T11:31:19+03:00",
+  "brand": "gaya",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48952631188",
+  "status": "empty",
+  "note": "Kütüphanede uygun içerik yok"
+ },
+ {
+  "time": "2026-12-12T12:01:37+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48955348129",
+  "item": "amxhzff0bmdd",
+  "format": "stack_story",
+  "ig_type": "story",
+  "title": "olive wood & resin",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1d0d746424bceeb208e22c",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-12T12:21:09+03:00",
+  "brand": "agartha",
+  "kind": "feed",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48957136404",
+  "item": "amxhzfjuwhi0",
+  "format": "tas_video_reel",
+  "ig_type": "reel",
+  "title": "Toz, reçine ve sabır",
+  "caption": "Bugün Lefkoşa'daki tezgahta bu vardı. Reçine acele sevmez, biz de öğrendik 🪵\n\nAtölyeye uğrayın ya da DM 🪵\n@gaya.cyprus\n\n#agarthaworkshop #northcyprus #kıbrıs #epoksi #elyapımı",
+  "text_source": "template",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "auto",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1d1210e4127730e150fbcc",
+    "notify": false
+   }
+  }
+ },
+ {
+  "time": "2026-12-12T12:21:09+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48957136404",
+  "item": "amxhzfhco1gz",
+  "format": "side_story",
+  "ig_type": "story",
+  "title": "el yapımı",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1d121bf30f22d706b909e4",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-12T13:01:57+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48960801516",
+  "item": "amxhzfw584jc",
+  "format": "video_story",
+  "ig_type": "story",
+  "title": "",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1d1b9d6424bceeb20cd6b3",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-12T14:01:58+03:00",
+  "brand": "gaya",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48966261927",
+  "status": "empty",
+  "note": "Kütüphanede uygun içerik yok"
+ },
+ {
+  "time": "2026-12-12T14:31:24+03:00",
+  "brand": "agartha",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48968991502",
+  "item": "amxjaxl140gc",
+  "format": "frame_story",
+  "ig_type": "story",
+  "title": "hand made",
+  "caption": "",
+  "text_source": "-",
+  "note": "",
+  "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+  "publish": "notify",
+  "status": "ok",
+  "results": {
+   "instagram:agartha_workshop_cyprus": {
+    "ok": true,
+    "post_id": "6b1d308e669944ad5fcda445",
+    "notify": true
+   }
+  }
+ },
+ {
+  "time": "2026-12-12T16:31:27+03:00",
+  "brand": "gaya",
+  "kind": "story",
+  "dry_run": false,
+  "event": "auto",
+  "run_id": "48980093348",
+  "status": "empty",
+  "note": "Kütüphanede uygun içerik yok"
+ }
+]
