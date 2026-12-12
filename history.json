@@ -1,0 +1,147 @@
+[
+ {
+  "time": "2026-12-10T18:31:15+00:00",
+  "kind": "grid",
+  "detail": "grid",
+  "scene": null,
+  "flag": null,
+  "seed": 260793163,
+  "title": "These Black Dots Don't Exist 🤯",
+  "dry_run": true,
+  "results": {},
+  "event": "workflow_dispatch",
+  "run_id": "48616928095"
+ },
+ {
+  "time": "2026-12-10T18:35:50+00:00",
+  "kind": "afterimage_flag",
+  "detail": "Thailand",
+  "scene": null,
+  "flag": "Thailand",
+  "seed": 256901712,
+  "title": "Name The Country Before The Reveal 🌍",
+  "dry_run": false,
+  "results": {
+   "tiktok:motivasyonunghmmn": {
+    "ok": true,
+    "post_id": "6b1af0f97542fe63e3b81251"
+   },
+   "youtube:Agarthaart": {
+    "ok": true,
+    "post_id": "6b1af104200229e2e5b2458a"
+   }
+  },
+  "event": "workflow_dispatch",
+  "run_id": "48617833818"
+ },
+ {
+  "time": "2026-12-11T11:49:18+00:00",
+  "kind": "spiral",
+  "detail": "spiral",
+  "scene": "fruit",
+  "flag": null,
+  "seed": 402706745,
+  "title": "Your Brain Can't Stop This Photo From Moving 🌀",
+  "dry_run": false,
+  "results": {
+   "tiktok:motivasyonunghmmn": {
+    "ok": true,
+    "post_id": "6b1be33094a7ff696d750ae5"
+   },
+   "youtube:Agarthaart": {
+    "ok": true,
+    "post_id": "6b1be33c94a7ff696d750f15"
+   }
+  },
+  "event": "schedule",
+  "run_id": "48776459451"
+ },
+ {
+  "time": "2026-12-11T17:31:42+00:00",
+  "kind": "afterimage_scene",
+  "detail": "city at night",
+  "scene": "city",
+  "flag": null,
+  "seed": 575892512,
+  "title": "Stare At The Dot And Watch Your Brain Add Color 🎨",
+  "dry_run": false,
+  "results": {
+   "tiktok:motivasyonunghmmn": {
+    "ok": true,
+    "post_id": "6b1c3371f0acc85badd42640"
+   },
+   "youtube:Agarthaart": {
+    "ok": true,
+    "post_id": "6b1c337db64bd9c0f1d942e5"
+   }
+  },
+  "event": "workflow_dispatch",
+  "run_id": "48837089505"
+ },
+ {
+  "time": "2026-12-11T22:51:40+00:00",
+  "kind": "lilac",
+  "detail": "green dots",
+  "scene": null,
+  "flag": null,
+  "seed": 873428549,
+  "title": "A Dot That Doesn't Exist Will Appear 😳",
+  "dry_run": false,
+  "results": {
+   "tiktok:motivasyonunghmmn": {
+    "ok": true,
+    "post_id": "6b1c7e6e753ad83a1a489a07"
+   },
+   "youtube:Agarthaart": {
+    "ok": true,
+    "post_id": "6b1c7e7a753ad83a1a489b1c"
+   }
+  },
+  "event": "workflow_dispatch",
+  "run_id": "48892690093"
+ },
+ {
+  "time": "2026-12-12T10:32:02+00:00",
+  "kind": "troxler",
+  "detail": "troxler",
+  "scene": null,
+  "flag": null,
+  "seed": 296406730,
+  "title": "Your Brain Will Delete These Colors 👀",
+  "dry_run": false,
+  "results": {
+   "tiktok:motivasyonunghmmn": {
+    "ok": true,
+    "post_id": "6b1d2294bc9ba00e325d84d7"
+   },
+   "youtube:Agarthaart": {
+    "ok": true,
+    "post_id": "6b1d22a1e4127730e1559abc"
+   }
+  },
+  "event": "workflow_dispatch",
+  "run_id": "48963547192"
+ },
+ {
+  "time": "2026-12-12T13:41:54+00:00",
+  "kind": "mib",
+  "detail": "yellow dots",
+  "scene": null,
+  "flag": null,
+  "seed": 786553441,
+  "title": "Stare At The Center And Lose The Yellow Dots 🤯",
+  "dry_run": false,
+  "results": {
+   "tiktok:motivasyonunghmmn": {
+    "ok": true,
+    "post_id": "6b1d4f136424bceeb21cc0c9"
+   },
+   "youtube:Agarthaart": {
+    "ok": true,
+    "post_id": "6b1d4f1f669944ad5fd7d727"
+   }
+  },
+  "event": "workflow_dispatch",
+  "run_id": "48981021737"
+ }
+]

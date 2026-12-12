@@ -1,0 +1,37 @@
+{
+  "kind": "mib",
+  "title": "Stare At The Center And Lose The Yellow Dots 🤯",
+  "youtube_title": "Stare At The Center And Lose The Yellow Dots 🤯 | Optical Illusion",
+  "youtube_description": "Stare At The Center And Lose The Yellow Dots 🤯\n\nOptical illusion: motion induced blindness illusion. The moving pattern pulls your brain's attention. It starts to suppress the still yellow dots, even though they never leave the screen. Scientists call this motion-induced blindness.\n\nA new optical illusion / brain test every day. Did your brain glitch? 👇\n\n#opticalillusion #illusion #brainglitch #motioninducedblindness #brainteaser #neuroscience #eyetest #shorts",
+  "tiktok_caption": "Stare At The Center And Lose The Yellow Dots 🤯 Motion induced blindness illusion, a quick brain test. Did your brain glitch? 👇\n\n#opticalillusion #motioninducedblindness #brainteaser #brainglitch #fyp",
+  "x_text": "Stare At The Center And Lose The Yellow Dots 🤯\n\nMotion induced blindness illusion. Did your brain glitch? 👇\n\n#opticalillusion #motioninducedblindness",
+  "tags": [
+    "opticalillusion",
+    "illusion",
+    "brainglitch",
+    "motioninducedblindness",
+    "brainteaser",
+    "neuroscience",
+    "eyetest"
+  ],
+  "why": "The moving pattern pulls your brain's attention. It starts to suppress the still yellow dots, even though they never leave the screen. Scientists call this motion-induced blindness.",
+  "seed": 786553441,
+  "detail": "yellow dots",
+  "scene": null,
+  "flag": null,
+  "duration": 29.0,
+  "render_seconds": 22.3,
+  "file": "out/video.mp4",
+  "time": "2026-12-12T13:41:54+00:00",
+  "dry_run": false,
+  "results": {
+    "tiktok:motivasyonunghmmn": {
+      "ok": true,
+      "post_id": "6b1d4f136424bceeb21cc0c9"
+    },
+    "youtube:Agarthaart": {
+      "ok": true,
+      "post_id": "6b1d4f1f669944ad5fd7d727"
+    }
+  }
+}
