@@ -22,6 +22,8 @@ WEIGHTS = {
     "mib": 1.0,
     "troxler": 1.0,
     "grid": 1.0,
+    "race": 4.0,     # bayrak toplari eleme yarisi (fizik)
+    "compare": 3.5,  # yukselen sutunlarla boy karsilastirma (dogrulanmis veri)
 }
 
 
@@ -44,6 +46,8 @@ def render(kind=None, seed=None, out="out", history=None, allowed=None):
         avoid = set()
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
+    if kind in ("race", "compare"):
+        return render_viral(kind, seed, rng, out, history)
     raw, wav, final = out / "_video.mp4", out / "_audio.wav", out / "video.mp4"
 
     kwargs = {}
@@ -87,3 +91,31 @@ if __name__ == "__main__":
     a = ap.parse_args()
     m = render(a.kind, a.seed, a.out)
     print(json.dumps(m, indent=2, ensure_ascii=False))
+
+
+def render_viral(kind, seed, rng, out, history):
+    """Yaris / karsilastirma videolari: kendi ses ve goruntusuyle tek parca uretilir."""
+    import subprocess
+    from generator.viral_meta import compare_meta, race_meta
+    t0 = time.time()
+    final = out / "video.mp4"
+    if kind == "race":
+        from generator.race import render_race
+        info = render_race(final, seed=seed)
+        meta = race_meta(rng, info)
+        detail = "winner " + info["winner"]
+    else:
+        from generator.compare import DATA, render_compare
+        recent = {h.get("detail") for h in history[-8:]}
+        topics = [t for t in DATA if t not in recent] or list(DATA)
+        topic = rng.choice(topics)
+        info = render_compare(final, topic, seed=seed)
+        meta = compare_meta(rng, DATA[topic])
+        detail = topic
+    # onizleme: videonun ortalarindan bir kare
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(info["duration"] * 0.6), "-i", str(final),
+                    "-frames:v", "1", "-vf", "scale=540:960", str(out / "preview.jpg")], check=False)
+    meta.update({"kind": kind, "seed": seed, "detail": detail, "scene": None, "flag": None,
+                 "duration": info["duration"], "render_seconds": round(time.time() - t0, 1), "file": str(final)})
+    (out / "meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False))
+    return meta
