@@ -6,15 +6,14 @@
     "twitter"
   ],
   "kinds": [
+    "race",
     "afterimage_scene",
     "afterimage_flag",
     "spiral",
     "troxler",
     "lilac",
     "mib",
-    "grid",
-    "race",
-    "compare"
+    "grid"
   ],
   "live_once": true,
   "instagram": {
