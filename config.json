@@ -22,7 +22,7 @@
     "reuse_days": 14,
     "photo_reels": false,
     "trending_audio": true,
-    "story_music": false,
+    "story_music": true,
     "overlay_text": false,
     "design_templates": true,
     "brands": {
