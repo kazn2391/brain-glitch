@@ -8,8 +8,6 @@
   "kinds": [
     "race",
     "compare",
-    "lilac",
-    "mib",
     "grid"
   ],
   "live_once": true,
