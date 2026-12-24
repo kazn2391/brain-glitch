@@ -13,7 +13,7 @@
   "instagram": {
     "paused": false,
     "reuse_days": 14,
-    "photo_reels": true,
+    "photo_reels": false,
     "trending_audio": true,
     "story_music": true,
     "overlay_text": false,
