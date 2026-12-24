@@ -38,9 +38,7 @@
       "agartha": {
         "enabled": true,
         "channel": "",
-        "feed_times": [
-          "12:20"
-        ],
+        "feed_times": [],
         "story_times": [
           "09:30",
           "12:00",
