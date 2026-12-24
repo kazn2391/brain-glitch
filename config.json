@@ -39,8 +39,7 @@
         "enabled": true,
         "channel": "",
         "feed_times": [
-          "12:20",
-          "18:30"
+          "12:20"
         ],
         "story_times": [
           "09:30",
