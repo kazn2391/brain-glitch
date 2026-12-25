@@ -6,7 +6,8 @@
     "twitter"
   ],
   "kinds": [
-    "race"
+    "race",
+    "afterimage_scene"
   ],
   "live_once": true,
   "instagram": {
