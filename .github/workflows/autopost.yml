@@ -8,7 +8,6 @@ on:
     - cron: "30 1 * * *"
     - cron: "30 7 * * *"
     - cron: "25 10 * * *"
-    - cron: "37 13 * * *"
     - cron: "30 17 * * *"
     # BG-SCHEDULE-END
   workflow_dispatch:
