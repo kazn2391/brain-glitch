@@ -1,7 +1,6 @@
 {
   "paused": false,
   "services": [
-    "tiktok",
     "youtube",
     "twitter"
   ],
