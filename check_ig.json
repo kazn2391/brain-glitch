@@ -1,0 +1,18 @@
+{
+ "ok": true,
+ "time": "2026-12-10T19:36:34+00:00",
+ "channels": [
+  {
+   "service": "instagram",
+   "name": "agartha_workshop_cyprus",
+   "id": "6b1afd7f5ead0a865d875e58",
+   "paused": false
+  }
+ ],
+ "error": null,
+ "org": "6b1afce01ce8e5e0429ff2d5",
+ "claude": {
+  "ok": false,
+  "error": "ANTHROPIC_API_KEY yok (açıklamalar şablonla yazılır)"
+ }
+}

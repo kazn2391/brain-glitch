@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "time": "2026-12-10T19:36:34+00:00",
+ "channels": [
+  {
+   "service": "tiktok",
+   "name": "motivasyonunghmmn",
+   "id": "6b1aee5d5ead0a865d85eaf6",
+   "paused": false
+  },
+  {
+   "service": "youtube",
+   "name": "Agarthaart",
+   "id": "6b1aedb55ead0a865d85e269",
+   "paused": false
+  }
+ ],
+ "error": null,
+ "org": "6b1aed163772432d0177002c"
+}

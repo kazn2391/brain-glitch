@@ -1,0 +1,37 @@
+{
+  "kind": "mib",
+  "title": "Your Brain Will Hide These 3 Dots 👀",
+  "youtube_title": "Your Brain Will Hide These 3 Dots 👀 | Optical Illusion",
+  "youtube_description": "Your Brain Will Hide These 3 Dots 👀\n\nOptical illusion: motion induced blindness illusion. The moving pattern pulls your brain's attention. It starts to suppress the still yellow dots, even though they never leave the screen. Scientists call this motion-induced blindness.\n\nA new optical illusion / brain test every day. Did your brain glitch? 👇\n\n#opticalillusion #illusion #brainglitch #motioninducedblindness #brainteaser #neuroscience #mindblown #shorts",
+  "tiktok_caption": "Your Brain Will Hide These 3 Dots 👀 Motion induced blindness illusion, a quick brain test. Did your brain glitch? 👇\n\n#opticalillusion #motioninducedblindness #brainteaser #brainglitch #fyp",
+  "x_text": "Your Brain Will Hide These 3 Dots 👀\n\nMotion induced blindness illusion. Did your brain glitch? 👇\n\n#opticalillusion #motioninducedblindness",
+  "tags": [
+    "opticalillusion",
+    "illusion",
+    "brainglitch",
+    "motioninducedblindness",
+    "brainteaser",
+    "neuroscience",
+    "mindblown"
+  ],
+  "why": "The moving pattern pulls your brain's attention. It starts to suppress the still yellow dots, even though they never leave the screen. Scientists call this motion-induced blindness.",
+  "seed": 342458087,
+  "detail": "yellow dots",
+  "scene": null,
+  "flag": null,
+  "duration": 27.0,
+  "render_seconds": 16.8,
+  "file": "out/video.mp4",
+  "time": "2026-12-26T10:32:01+00:00",
+  "dry_run": false,
+  "results": {
+    "tiktok:motivasyonunghmmn": {
+      "ok": true,
+      "post_id": "6b2f9793b240e18b87e44544"
+    },
+    "youtube:Agarthaart": {
+      "ok": true,
+      "post_id": "6b2f979e2b0a8710743617c3"
+    }
+  }
+}
