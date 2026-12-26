@@ -1,0 +1,26 @@
+{
+ "time": "2026-12-26T12:01:52+03:00",
+ "brand": "agartha",
+ "kind": "story",
+ "dry_run": false,
+ "event": "auto",
+ "run_id": "51925274032",
+ "item": "amxssikofvsg",
+ "format": "tas_video_story",
+ "ig_type": "story",
+ "title": "",
+ "caption": "",
+ "text_source": "-",
+ "note": "",
+ "audio_note": "ChannelRefreshRequired: Instagram'i Buffer'a Facebook ile baglamak gerekebilir",
+ "publish": "notify",
+ "status": "ok",
+ "results": {
+  "instagram:agartha_workshop_cyprus": {
+   "ok": true,
+   "post_id": "6b2f82921190b2fe84f44418",
+   "notify": true
+  }
+ },
+ "media": "ig_last_agartha.mp4"
+}
