@@ -21,8 +21,6 @@
     "photo_reels": false,
     "trending_audio": true,
     "story_music": true,
-    "overlay_text": false,
-    "design_templates": false,
     "brands": {
       "gaya": {
         "enabled": true,

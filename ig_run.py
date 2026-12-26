@@ -12,7 +12,7 @@ from pathlib import Path
 
 import cv2
 
-from generator.ig_render import (DESIGN_FORMATS, IG_TYPE, REEL_FORMATS, STORY_FORMATS, compress_video, load_image,
+from generator.ig_render import (EXTRA_FORMATS, IG_TYPE, REEL_FORMATS, STORY_FORMATS, compress_video, load_image,
                                  render)
 from generator.ig_text import full_caption, make_text
 from ig_sched import TZ, due_slots, ig_config, load_json
@@ -62,10 +62,6 @@ def pick(brand, kind, items, state, ig, now, rng):
         fmts = list(fmts_map.get(it["type"], []))
         if kind == "feed" and it["type"] == "image" and not ig.get("photo_reels", False):
             fmts = []
-        if not ig.get("overlay_text", False):  # dergi kapagi yazisiz olmaz
-            fmts = [f for f in fmts if f != "magazine_story"]
-        if not ig.get("design_templates", True):
-            fmts = [f for f in fmts if f not in DESIGN_FORMATS]
         u = uses.get(it["id"], [])
         last = max((ts(x["t"]) for x in u if ts(x["t"])), default=None)
         is_recent = last is not None and (now - last).total_seconds() < gap_days * 86400
@@ -230,18 +226,14 @@ def main():
         item, fmt = choice
         try:
             lang = ig["brands"][brand].get("lang", "tr+en")
-            overlay = bool(ig.get("overlay_text", False))
-            if IG_TYPE[fmt] == "story" and not overlay:
-                text = {"source": "-"}  # yazisiz story: ne gorselde ne aciklamada metin var
+            # Gorsellerde hic yazi yok. Story'de aciklama da yok; Reels'te sadece aciklama + hashtag.
+            if IG_TYPE[fmt] == "story":
+                text = {"source": "-"}
             else:
                 text = make_text(brand, item.get("note", ""), IG_TYPE[fmt], lang, thumb_jpeg(item), rng)
             extras = [LIB / x["path"] for x in pick_extras(brand, items, item, state, rng)] \
-                if fmt in ("card_story", "magazine_story", "trio_story") else []
-            res = render(fmt, LIB / item["path"], OUT / f"{brand}_{kind}", brand, text, rng, item["type"], extras,
-                         overlay=overlay, lang=lang, avoid=state.get("recent_titles", [])[-8:])
-            if res.get("title"):  # tasarim sablonunun sozu gecmiste gorunsun, yakinda tekrar etmesin
-                text["title1"], text["title2"] = res["title"], ""
-                state["recent_titles"] = (state.get("recent_titles", []) + [res["title"]])[-20:]
+                if fmt in EXTRA_FORMATS else []
+            res = render(fmt, LIB / item["path"], OUT / f"{brand}_{kind}", brand, text, rng, item["type"], extras)
             caption = full_caption(text) if res["ig_type"] != "story" else ""
             entry.update(item=item["id"], format=fmt, ig_type=res["ig_type"],
                          title=(text.get("title1", "") + " " + text.get("title2", "")).strip(),
@@ -261,7 +253,7 @@ def main():
                     entry["audio_note"] = why
                     if audio:
                         audio["audioVolume"] = 100
-                        audio["videoVolume"] = 0 if fmt == "tas_reel" else 30
+                        audio["videoVolume"] = 0  # videolar sessiz uretilir, ses trend muzikten gelir
                 elif story_music:
                     # Instagram muzikli Story'yi otomatik paylastirmiyor: Buffer bildirim yollar,
                     # Kursat onerilen trend sesi ekleyip paylasir
