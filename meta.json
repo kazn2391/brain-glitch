@@ -1,0 +1,37 @@
+{
+  "kind": "afterimage_scene",
+  "title": "Your Eyes Will Lie To You In 15 Seconds 😳",
+  "youtube_title": "Your Eyes Will Lie To You In 15 Seconds 😳 | Optical Illusion",
+  "youtube_description": "Your Eyes Will Lie To You In 15 Seconds 😳\n\nOptical illusion: color afterimage illusion. Staring tires out the color cells (cones) in your eyes. When the gray photo appears, the tired cells fire less, so your brain fills in the opposite colors: the real ones.\n\nA new optical illusion / brain test every day. Did your brain glitch? 👇\n\n#opticalillusion #illusion #brainglitch #afterimage #colorillusion #brainteaser #eyetest #shorts",
+  "tiktok_caption": "Your Eyes Will Lie To You In 15 Seconds 😳 Color afterimage illusion, a quick brain test. Did your brain glitch? 👇\n\n#opticalillusion #afterimage #colorillusion #brainglitch #fyp",
+  "x_text": "Your Eyes Will Lie To You In 15 Seconds 😳\n\nColor afterimage illusion. Did your brain glitch? 👇\n\n#opticalillusion #afterimage",
+  "tags": [
+    "opticalillusion",
+    "illusion",
+    "brainglitch",
+    "afterimage",
+    "colorillusion",
+    "brainteaser",
+    "eyetest"
+  ],
+  "why": "Staring tires out the color cells (cones) in your eyes. When the gray photo appears, the tired cells fire less, so your brain fills in the opposite colors: the real ones.",
+  "seed": 951575673,
+  "detail": "hot air balloons",
+  "scene": "balloons",
+  "flag": null,
+  "duration": 23.0,
+  "render_seconds": 5.9,
+  "file": "out/video.mp4",
+  "time": "2027-01-02T17:31:48+00:00",
+  "dry_run": false,
+  "results": {
+    "tiktok:motivasyonunghmmn": {
+      "ok": true,
+      "post_id": "6b3934784ded4d9c91a6846f"
+    },
+    "youtube:Agarthaart": {
+      "ok": false,
+      "error": "InvalidInputError: Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan."
+    }
+  }
+}
